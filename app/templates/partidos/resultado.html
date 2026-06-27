@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Resultado del partido{% endblock %}
+{% block content %}
+<h3 class="mb-3 page-title">Resultado: {{ partido.equipo1.dscEquipo }} vs {{ partido.equipo2.dscEquipo }} ({{ partido.fase }})</h3>
+<form method="post" class="col-md-5">
+    <div class="mb-3">
+        <label class="form-label">Ganador</label>
+        <select name="ganador" class="form-select" required>
+            <option value="">Seleccionar...</option>
+            <option value="{{ partido.idEquipo1 }}" {% if partido.ganador == partido.idEquipo1 %}selected{% endif %}>{{ partido.equipo1.dscEquipo }}</option>
+            <option value="{{ partido.idEquipo2 }}" {% if partido.ganador == partido.idEquipo2 %}selected{% endif %}>{{ partido.equipo2.dscEquipo }}</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Forma</label>
+        <select name="forma" class="form-select" required>
+            <option value="">Seleccionar...</option>
+            {% for f in formas %}
+            <option value="{{ f }}" {% if partido.forma == f %}selected{% endif %}>{{ f }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar resultado</button>
+    <a href="{{ url_for('partidos.listar') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

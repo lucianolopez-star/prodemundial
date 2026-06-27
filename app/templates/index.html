@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Fixture{% endblock %}
+{% block content %}
+<h3 class="mb-3 page-title">Fixture y resultados</h3>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Fase</th>
+            <th>Equipo 1</th>
+            <th>Equipo 2</th>
+            <th>Ganador</th>
+            <th>Forma</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in partidos %}
+        <tr>
+            <td>{{ p.fase }}</td>
+            <td>{{ p.equipo1.dscEquipo }}</td>
+            <td>{{ p.equipo2.dscEquipo }}</td>
+            <td>{{ p.equipo_ganador.dscEquipo if p.equipo_ganador else "-" }}</td>
+            <td>{{ p.forma or "-" }}</td>
+            <td>
+                {% if p.jugado %}
+                <span class="badge bg-success">Jugado</span>
+                {% elif p.cerrado %}
+                <span class="badge bg-warning text-dark">Cerrado</span>
+                {% else %}
+                <span class="badge bg-secondary">Abierto</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted">No hay partidos cargados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

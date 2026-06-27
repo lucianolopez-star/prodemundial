@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Tabla de posiciones{% endblock %}
+{% block content %}
+<h3 class="mb-3 page-title">Tabla de posiciones</h3>
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Usuario</th>
+            <th>Puntos</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for usuario, nombre, total in resultados %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ nombre }}</td>
+            <td><strong>{{ total }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center text-muted">No hay datos.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

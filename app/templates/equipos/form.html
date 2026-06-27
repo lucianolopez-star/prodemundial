@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if equipo else 'Nuevo' }} equipo{% endblock %}
+{% block content %}
+<h3 class="mb-3 page-title">{{ 'Editar' if equipo else 'Nuevo' }} equipo</h3>
+<form method="post" class="col-md-5">
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <input type="text" name="dscEquipo" class="form-control" value="{{ equipo.dscEquipo if equipo else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Imagen (URL)</label>
+        <input type="text" name="imagen" class="form-control" value="{{ equipo.imagen if equipo and equipo.imagen else '' }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{{ url_for('equipos.listar') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

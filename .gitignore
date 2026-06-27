@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+flask.log
+*.sql
+.idea/
+.vscode/
+.claude/

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Reporte usuarios y partidos{% endblock %}
+{% block content %}
+<h3 class="mb-3 page-title">Reporte de pronosticos por usuario</h3>
+<div class="table-responsive">
+<table class="table table-bordered table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            {% for p in partidos %}
+            <th class="text-center">{{ p.equipo1.dscEquipo }}<br>vs<br>{{ p.equipo2.dscEquipo }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.nombreApellido }}</td>
+            {% for p in partidos %}
+            {% set pron = pronosticos.get((u.usuario, p.idPartido)) %}
+            <td class="text-center">
+                {% if pron %}
+                    {{ pron.equipo_ganador.dscEquipo if pron.equipo_ganador else "-" }}<br>
+                    <small>{{ pron.forma or "-" }}</small><br>
+                    <span class="badge bg-info text-dark">{{ pron.puntos }} pts</span>
+                {% else %}
+                    <span class="text-muted">-</span>
+                {% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ partidos|length + 1 }}" class="text-center text-muted">No hay usuarios.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

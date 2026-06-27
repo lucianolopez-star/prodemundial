@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="mb-0 page-title">Usuarios</h3>
+    <a href="{{ url_for('usuarios.crear') }}" class="btn btn-primary">Nuevo usuario</a>
+</div>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Nombre y apellido</th>
+            <th>Rol</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.usuario }}</td>
+            <td>{{ u.nombreApellido }}</td>
+            <td>{{ u.rol.dscRol }}</td>
+            <td class="text-end">
+                <a href="{{ url_for('usuarios.editar', usuario_id=u.usuario) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                <form method="post" action="{{ url_for('usuarios.eliminar', usuario_id=u.usuario) }}" class="d-inline" onsubmit="return confirm('¿Eliminar usuario {{ u.usuario }}?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">No hay usuarios.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
