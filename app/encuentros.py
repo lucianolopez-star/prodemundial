@@ -52,16 +52,26 @@ def guardar(partido_id):
         flash("La carga de este partido esta cerrada.", "danger")
         return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
 
-    ganador = request.form.get("ganador")
-    forma = request.form.get("forma")
+    ganador = request.form.get("ganador", "")
+    forma = request.form.get("forma", "")
+
+    pronostico = UsuarioEncuentro.query.filter_by(
+        usuario=objetivo.usuario, idPartido=partido_id
+    ).first()
+
+    if ganador == "" and forma == "":
+        if pronostico is not None:
+            pronostico.ganador = None
+            pronostico.forma = None
+            pronostico.puntos = 0
+            db.session.commit()
+        flash("Pronostico borrado.", "success")
+        return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
 
     if ganador not in (str(partido.idEquipo1), str(partido.idEquipo2)) or forma not in FORMAS:
         flash("Debes elegir un equipo y una forma validos.", "danger")
         return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
 
-    pronostico = UsuarioEncuentro.query.filter_by(
-        usuario=objetivo.usuario, idPartido=partido_id
-    ).first()
     if pronostico is None:
         pronostico = UsuarioEncuentro(usuario=objetivo.usuario, idPartido=partido_id)
         db.session.add(pronostico)

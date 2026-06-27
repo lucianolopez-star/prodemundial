@@ -69,8 +69,17 @@ def editar(partido_id):
 def resultado(partido_id):
     partido = Partido.query.get_or_404(partido_id)
     if request.method == "POST":
-        ganador = request.form.get("ganador")
-        forma = request.form.get("forma")
+        ganador = request.form.get("ganador", "")
+        forma = request.form.get("forma", "")
+
+        if ganador == "" and forma == "":
+            partido.ganador = None
+            partido.forma = None
+            db.session.commit()
+            recalcular_puntos(partido)
+            flash("Resultado borrado.", "success")
+            return redirect(url_for("partidos.listar"))
+
         if ganador not in (str(partido.idEquipo1), str(partido.idEquipo2)):
             flash("El ganador debe ser uno de los dos equipos del partido.", "danger")
         elif forma not in FORMAS:

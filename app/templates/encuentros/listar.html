@@ -28,14 +28,16 @@
                 <form id="{{ form_id }}" method="post" action="{{ url_for('encuentros.guardar', partido_id=p.idPartido, usuario=objetivo.usuario) }}">
                     <div class="mb-2">
                         <label class="form-label small mb-1">Mi ganador</label>
-                        <select name="ganador" form="{{ form_id }}" class="form-select form-select-sm" {% if p.cerrado and not current_user.es_admin %}disabled{% endif %} required>
+                        <select name="ganador" form="{{ form_id }}" class="form-select form-select-sm" {% if p.cerrado and not current_user.es_admin %}disabled{% endif %}>
+                            <option value="" {% if not pron or not pron.ganador %}selected{% endif %}>-</option>
                             <option value="{{ p.idEquipo1 }}" {% if pron and pron.ganador == p.idEquipo1 %}selected{% endif %}>{{ p.equipo1.dscEquipo }}</option>
                             <option value="{{ p.idEquipo2 }}" {% if pron and pron.ganador == p.idEquipo2 %}selected{% endif %}>{{ p.equipo2.dscEquipo }}</option>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small mb-1">Mi forma</label>
-                        <select name="forma" form="{{ form_id }}" class="form-select form-select-sm" {% if p.cerrado and not current_user.es_admin %}disabled{% endif %} required>
+                        <select name="forma" form="{{ form_id }}" class="form-select form-select-sm" {% if p.cerrado and not current_user.es_admin %}disabled{% endif %}>
+                            <option value="" {% if not pron or not pron.forma %}selected{% endif %}>-</option>
                             {% for f in formas %}
                             <option value="{{ f }}" {% if pron and pron.forma == f %}selected{% endif %}>{{ f }}</option>
                             {% endfor %}
