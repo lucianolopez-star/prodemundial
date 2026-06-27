@@ -18,14 +18,14 @@
     {% set pron = pronosticos.get(p.idPartido) %}
     {% set form_id = "form-" ~ p.idPartido %}
     <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
+        <div class="card h-100" id="card-{{ p.idPartido }}">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                     <span class="badge bg-secondary">{{ p.fase }}</span>
-                    <span class="badge bg-info text-dark">{{ pron.puntos if pron else 0 }} pts</span>
+                    <span class="badge bg-info text-dark" id="pts-{{ p.idPartido }}">{{ pron.puntos if pron else 0 }} pts</span>
                 </div>
                 <h6 class="card-title mb-3">{{ p.equipo1.dscEquipo }} vs {{ p.equipo2.dscEquipo }}</h6>
-                <form id="{{ form_id }}" method="post" action="{{ url_for('encuentros.guardar', partido_id=p.idPartido, usuario=objetivo.usuario) }}">
+                <form id="{{ form_id }}" class="form-pronostico" method="post" action="{{ url_for('encuentros.guardar', partido_id=p.idPartido, usuario=objetivo.usuario) }}">
                     <div class="mb-2">
                         <label class="form-label small mb-1">Mi ganador</label>
                         <select name="ganador" form="{{ form_id }}" class="form-select form-select-sm" {% if p.cerrado and not current_user.es_admin %}disabled{% endif %}>
@@ -56,4 +56,65 @@
     <div class="col-12 text-center text-muted">No hay partidos cargados.</div>
     {% endfor %}
 </div>
+
+<div id="toast-pronosticos" class="position-fixed top-0 start-50 translate-middle-x mt-3" style="z-index: 2000; display: none;">
+    <div class="alert mb-0 shadow"></div>
+</div>
+
+<script>
+document.querySelectorAll("form.form-pronostico").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const idPartido = form.id.replace("form-", "");
+        const formData = new FormData(form);
+        const boton = document.querySelector('button[form="' + form.id + '"]');
+        const textoOriginal = boton ? boton.textContent : null;
+        if (boton) {
+            boton.disabled = true;
+            boton.textContent = "Guardando...";
+        }
+
+        fetch(form.action, {
+            method: "POST",
+            body: formData,
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+        })
+            .then(function (resp) {
+                return resp.json().then(function (data) {
+                    return { ok: resp.ok, data: data };
+                });
+            })
+            .then(function (result) {
+                mostrarToast(result.data.mensaje, result.ok ? "success" : "danger");
+                if (result.ok) {
+                    const badge = document.getElementById("pts-" + idPartido);
+                    if (badge) {
+                        badge.textContent = result.data.puntos + " pts";
+                    }
+                }
+            })
+            .catch(function () {
+                mostrarToast("No se pudo guardar el pronostico. Intenta de nuevo.", "danger");
+            })
+            .finally(function () {
+                if (boton) {
+                    boton.disabled = false;
+                    boton.textContent = textoOriginal;
+                }
+            });
+    });
+});
+
+function mostrarToast(mensaje, categoria) {
+    const contenedor = document.getElementById("toast-pronosticos");
+    const alerta = contenedor.querySelector(".alert");
+    alerta.className = "alert alert-" + categoria + " mb-0 shadow";
+    alerta.textContent = mensaje;
+    contenedor.style.display = "block";
+    clearTimeout(contenedor._timeout);
+    contenedor._timeout = setTimeout(function () {
+        contenedor.style.display = "none";
+    }, 2500);
+}
+</script>
 {% endblock %}

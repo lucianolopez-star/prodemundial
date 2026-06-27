@@ -1,8 +1,8 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.extensions import db
-from app.models import FASES, FORMAS, Partido, Usuario, UsuarioEncuentro
+from app.models import FORMAS, Partido, Usuario, UsuarioEncuentro
 
 bp = Blueprint("encuentros", __name__)
 
@@ -22,8 +22,7 @@ def _usuario_objetivo():
 def mis_pronosticos():
     objetivo = _usuario_objetivo()
     partidos = Partido.query.order_by(Partido.idPartido).all()
-    orden_fase = {f: i for i, f in enumerate(FASES)}
-    partidos.sort(key=lambda p: (orden_fase.get(p.fase, 99), p.idPartido))
+    partidos.sort(key=lambda p: (p.cerrado, -p.idPartido))
 
     pronosticos = {
         pe.idPartido: pe
@@ -42,15 +41,24 @@ def mis_pronosticos():
     )
 
 
+def _es_ajax():
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
 @bp.route("/<int:partido_id>/guardar", methods=["POST"])
 @login_required
 def guardar(partido_id):
     objetivo = _usuario_objetivo()
     partido = Partido.query.get_or_404(partido_id)
 
-    if partido.cerrado and not current_user.es_admin:
-        flash("La carga de este partido esta cerrada.", "danger")
+    def responder(ok, mensaje, categoria, puntos=0):
+        if _es_ajax():
+            return jsonify(ok=ok, mensaje=mensaje, puntos=puntos), (200 if ok else 400)
+        flash(mensaje, categoria)
         return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
+
+    if partido.cerrado and not current_user.es_admin:
+        return responder(False, "La carga de este partido esta cerrada.", "danger")
 
     ganador = request.form.get("ganador", "")
     forma = request.form.get("forma", "")
@@ -65,12 +73,10 @@ def guardar(partido_id):
             pronostico.forma = None
             pronostico.puntos = 0
             db.session.commit()
-        flash("Pronostico borrado.", "success")
-        return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
+        return responder(True, "Pronostico borrado.", "success", 0)
 
     if ganador not in (str(partido.idEquipo1), str(partido.idEquipo2)) or forma not in FORMAS:
-        flash("Debes elegir un equipo y una forma validos.", "danger")
-        return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
+        return responder(False, "Debes elegir un equipo y una forma validos.", "danger")
 
     if pronostico is None:
         pronostico = UsuarioEncuentro(usuario=objetivo.usuario, idPartido=partido_id)
@@ -87,5 +93,4 @@ def guardar(partido_id):
     pronostico.puntos = puntos
 
     db.session.commit()
-    flash("Pronostico guardado.", "success")
-    return redirect(url_for("encuentros.mis_pronosticos", usuario=objetivo.usuario))
+    return responder(True, "Pronostico guardado.", "success", puntos)
